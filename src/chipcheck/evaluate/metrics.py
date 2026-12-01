@@ -23,9 +23,13 @@ def compute_classification_metrics(
 
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
+    # Pin the label set to every configured class, so a small test split that
+    # misses a class still matches class_names (same as export_handoff.py).
+    labels = list(range(len(class_names))) if class_names is not None else None
     report = classification_report(
         y_true,
         y_pred,
+        labels=labels,
         target_names=class_names,
         output_dict=True,
         zero_division=0,
@@ -35,7 +39,7 @@ def compute_classification_metrics(
         "precision_macro": float(precision_score(y_true, y_pred, average="macro", zero_division=0)),
         "recall_macro": float(recall_score(y_true, y_pred, average="macro", zero_division=0)),
         "f1_macro": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
-        "confusion_matrix": confusion_matrix(y_true, y_pred).tolist(),
+        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=labels).tolist(),
         "report": report,
     }
 
